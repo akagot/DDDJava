@@ -1,0 +1,147 @@
+# ===========================================================
+# DDDJava 示例应用 - 主配置文件
+# ===========================================================
+# 本文件包含所有可配置项，切换环境请使用 application-{profile}.yml
+# 启动命令示例：mvn spring-boot:run -Dspring-boot.run.profiles=dev
+# ===========================================================
+
+server:
+  port: 8080
+
+spring:
+  application:
+    name: dddjava-example
+
+  # ==================== 默认数据源配置（H2 内存数据库） ====================
+  # 开发环境建议使用 application-dev.yml 配置
+  datasource:
+    driver-class-name: org.h2.Driver
+    url: jdbc:h2:mem:dddjava;DB_CLOSE_DELAY=-1;MODE=MySQL
+    username: sa
+    password:
+
+  # H2 控制台（开发环境启用）
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
+      settings:
+        web-allow-others: false
+
+  # ==================== 默认 Profile ====================
+  profiles:
+    active: dev
+
+# ===========================================================
+# DDDJava 框架配置
+# ===========================================================
+dddjava:
+  # 全局开关：是否启用 DDDJava 自动配置
+  enabled: true
+
+  # 雪花算法 ID 生成器
+  snowflake:
+    worker-id: 1        # 工作节点 ID（0~31）
+    datacenter-id: 1    # 数据中心 ID（0~31）
+
+  # 日志配置
+  log:
+    enable-trace-id: true   # 启用链路追踪 ID
+    level: DEBUG            # 全局日志级别
+
+  # 异常处理配置
+  exception:
+    enable-detail-message: true   # 开发环境启用详细错误信息
+
+  # 安全防护配置
+  security:
+    enable-xss: true    # 启用 XSS 过滤
+    enable-cors: false  # 禁用 CORS（前后端分离时可启用）
+
+  # API 文档配置
+  doc:
+    title: "DDDJava 示例应用 API"
+    description: "基于 DDD（领域驱动设计）架构的 Java 快速开发框架 - 用户管理示例"
+    version: "1.0.0"
+
+# ===========================================================
+# SpringDoc（OpenAPI 3.0 / Swagger UI）配置
+# ===========================================================
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html          # Swagger UI 访问路径
+    enabled: true
+    tags-sorter: alpha              # 按字母排序标签
+    operations-sorter: alpha        # 按字母排序接口
+  api-docs:
+    path: /v3/api-docs             # OpenAPI 文档 JSON 路径
+    enabled: true
+  # 扫描的包路径
+  packages-to-scan: com.dddjava.example
+
+# ===========================================================
+# MyBatis-Plus 配置
+# ===========================================================
+mybatis-plus:
+  # 实体类扫描包（多个包用逗号或分号分隔）
+  type-aliases-package: com.dddjava.example.*.domain.model
+  # Mapper XML 文件位置
+  mapper-locations: classpath*:mapper/**/*.xml
+  # 全局配置
+  global-config:
+    db-config:
+      # 主键类型：ASSIGN_ID（雪花算法，默认）
+      id-type: ASSIGN_ID
+      # 逻辑删除字段名
+      logic-delete-field: deleted
+      # 逻辑删除值（已删除）
+      logic-delete-value: 1
+      # 逻辑未删除值（未删除）
+      logic-not-delete-value: 0
+  # MyBatis 原生配置
+  configuration:
+    # 驼峰命名转下划线（如 createTime -> create_time）
+    map-underscore-to-camel-case: true
+    # 开启 SQL 日志（开发环境）
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+
+# ===========================================================
+# Nacos 服务注册与配置中心（可选启用，需先启动 Nacos Server）
+# ===========================================================
+# 启用方式：取消下方注释，并确保 Nacos Server 已启动
+# spring:
+#   cloud:
+#     nacos:
+#       discovery:
+#         server-addr: 127.0.0.1:8848
+#         namespace: public
+#         group: DEFAULT_GROUP
+#       config:
+#         server-addr: 127.0.0.1:8848
+#         namespace: public
+#         group: DEFAULT_GROUP
+#         file-extension: yaml
+
+# ===========================================================
+# Sentinel 流量防护（可选启用，需先启动 Sentinel Dashboard）
+# ===========================================================
+# 启用方式：取消下方注释，并确保 Sentinel Dashboard 已启动
+# spring:
+#   cloud:
+#     sentinel:
+#       transport:
+#         dashboard: 127.0.0.1:8080
+#         port: 8719
+#       eager: true
+
+# ===========================================================
+# Spring Boot Actuator 健康检查（可选）
+# ===========================================================
+# management:
+#   endpoints:
+#     web:
+#       exposure:
+#         include: health,info,metrics
+#   endpoint:
+#     health:
+#       show-details: always

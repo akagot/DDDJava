@@ -1,0 +1,73 @@
+# ===========================================================
+# DDDJava 示例应用 - 开发环境配置
+# ===========================================================
+# 激活方式：spring.profiles.active=dev（已在 application.yml 中配置）
+# 启动命令：mvn spring-boot:run
+# ===========================================================
+
+# ==================== 开发环境数据源（H2 内存数据库） ====================
+# H2 是纯 Java 的内存数据库，无需安装，启动即用，适合开发、测试和演示。
+spring:
+  datasource:
+    driver-class-name: org.h2.Driver
+    url: jdbc:h2:mem:dddjava;DB_CLOSE_DELAY=-1;MODE=MySQL
+    username: sa
+    password:
+
+  # H2 Web 控制台：http://localhost:8080/h2-console
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
+      settings:
+        web-allow-others: false   # 仅允许本机访问，安全考虑
+
+  # ==================== 自动建表（开发环境） ====================
+  # 注意：DDDJava 使用 MyBatis-Plus，表结构由实体类自动映射
+  # 如需手动建表，请使用 schema.sql 文件
+  sql:
+    init:
+      mode: always
+      schema-locations: classpath:schema.sql
+      continue-on-error: true
+
+# ==================== DDDJava 开发环境配置 ====================
+dddjava:
+  snowflake:
+    worker-id: 1
+    datacenter-id: 1
+  log:
+    enable-trace-id: true
+    level: DEBUG
+  exception:
+    enable-detail-message: true   # 开发环境返回详细错误信息
+  security:
+    enable-xss: true
+    enable-cors: true             # 开发环境启用跨域支持
+
+# ==================== 调试日志 ====================
+# 为 DDDJava 框架和示例应用开启 DEBUG 级别日志
+logging:
+  level:
+    # DDDJava 框架核心
+    com.dddjava: DEBUG
+    # 示例应用
+    com.dddjava.example: DEBUG
+    # MyBatis-Plus SQL 日志
+    com.dddjava.example.user.infrastructure.persistence: DEBUG
+    # Spring Boot 启动日志
+    org.springframework.boot: INFO
+    # H2 数据库日志
+    org.h2: INFO
+
+# ==================== 开发环境 MySQL 数据源（可选） ====================
+# 如需连接本地 MySQL 数据库，注释掉上方 H2 配置，启用下方配置
+# spring:
+#   datasource:
+#     driver-class-name: com.mysql.cj.jdbc.Driver
+#     url: jdbc:mysql://localhost:3306/dddjava?useUnicode=true&characterEncoding=utf-8&serverTimezone=Asia/Shanghai&useSSL=false
+#     username: root
+#     password: root
+#   h2:
+#     console:
+#       enabled: false

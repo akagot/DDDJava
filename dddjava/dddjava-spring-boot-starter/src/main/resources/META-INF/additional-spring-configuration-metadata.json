@@ -1,0 +1,70 @@
+{
+  "properties": [
+    {
+      "name": "dddjava.enabled",
+      "type": "java.lang.Boolean",
+      "description": "全局开关：是否启用 DDDJava 自动配置。设为 false 将完全禁用所有自动装配的 Bean。",
+      "defaultValue": true
+    },
+    {
+      "name": "dddjava.snowflake.worker-id",
+      "type": "java.lang.Long",
+      "description": "雪花算法工作节点 ID（0 ~ 31），在同一数据中心内必须唯一。",
+      "defaultValue": 1
+    },
+    {
+      "name": "dddjava.snowflake.datacenter-id",
+      "type": "java.lang.Long",
+      "description": "雪花算法数据中心 ID（0 ~ 31），用于区分不同的数据中心或机房。",
+      "defaultValue": 1
+    },
+    {
+      "name": "dddjava.log.enable-trace-id",
+      "type": "java.lang.Boolean",
+      "description": "是否在日志中启用链路追踪 ID。启用后每次请求的日志都会携带唯一的 traceId。",
+      "defaultValue": true
+    },
+    {
+      "name": "dddjava.log.level",
+      "type": "java.lang.String",
+      "description": "DDDJava 框架内部日志级别，可选值：TRACE, DEBUG, INFO, WARN, ERROR。",
+      "defaultValue": "INFO"
+    },
+    {
+      "name": "dddjava.exception.enable-detail-message",
+      "type": "java.lang.Boolean",
+      "description": "是否在异常响应中返回详细错误信息（含堆栈跟踪）。生产环境建议关闭。",
+      "defaultValue": true
+    },
+    {
+      "name": "dddjava.security.enable-xss",
+      "type": "java.lang.Boolean",
+      "description": "是否启用 XSS（跨站脚本攻击）过滤，启用后自动对请求参数进行 HTML 转义。",
+      "defaultValue": true
+    },
+    {
+      "name": "dddjava.security.enable-cors",
+      "type": "java.lang.Boolean",
+      "description": "是否启用 CORS（跨域资源共享），启用后自动配置全局跨域策略。",
+      "defaultValue": false
+    },
+    {
+      "name": "dddjava.doc.title",
+      "type": "java.lang.String",
+      "description": "API 文档标题，显示在 Swagger UI 页面顶部。",
+      "defaultValue": "DDDJava API"
+    },
+    {
+      "name": "dddjava.doc.description",
+      "type": "java.lang.String",
+      "description": "API 文档描述，对项目的简要说明，支持 Markdown 格式。",
+      "defaultValue": "基于 DDD（领域驱动设计）架构的 Java 快速开发框架"
+    },
+    {
+      "name": "dddjava.doc.version",
+      "type": "java.lang.String",
+      "description": "API 文档版本号，遵循语义化版本规范（SemVer）。",
+      "defaultValue": "1.0.0"
+    }
+  ]
+}
