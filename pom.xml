@@ -71,7 +71,7 @@
         <!-- Plugin versions -->
         <maven-compiler-plugin.version>3.13.0</maven-compiler-plugin.version>
         <maven-surefire-plugin.version>3.3.1</maven-surefire-plugin.version>
-        <spring-boot-maven-plugin.version>3.5.0</spring-boot-maven-plugin.version>
+        <spring-boot-maven-plugin.version>4.1.0</spring-boot-maven-plugin.version>
     </properties>
 
     <dependencyManagement>
