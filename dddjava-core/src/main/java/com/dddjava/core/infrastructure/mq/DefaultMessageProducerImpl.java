@@ -1,12 +1,13 @@
 package com.dddjava.core.infrastructure.mq;
 
-import com.dddjava.core.mq.MessageProducer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Component;
+
+import java.util.concurrent.TimeUnit;
 
 /**
  * 默认消息生产者实现（降级方案）。
@@ -67,16 +68,15 @@ public class DefaultMessageProducerImpl implements MessageProducer {
      * 同步和异步效果相同。</p>
      *
      * @param topic   消息主题，不能为 {@code null}
-     * @param tag     消息标签，不能为 {@code null}
      * @param message 消息内容，不能为 {@code null}
      */
     @Override
-    public void send(String topic, String tag, Object message) {
+    public void send(String topic, Object message) {
         try {
-            log.debug("进程内发送消息: topic={}, tag={}", topic, tag);
-            applicationEventPublisher.publishEvent(new InProcessMessage(topic, tag, message));
+            log.debug("进程内发送消息: topic={}", topic);
+            applicationEventPublisher.publishEvent(new InProcessMessage(topic, message));
         } catch (Exception e) {
-            log.error("进程内发送消息失败: topic={}, tag={}, error={}", topic, tag, e.getMessage(), e);
+            log.error("进程内发送消息失败: topic={}, error={}", topic, e.getMessage(), e);
         }
     }
 
@@ -86,13 +86,12 @@ public class DefaultMessageProducerImpl implements MessageProducer {
      * <p>由于是进程内通信，与同步发送效果相同。</p>
      *
      * @param topic   消息主题，不能为 {@code null}
-     * @param tag     消息标签，不能为 {@code null}
      * @param message 消息内容，不能为 {@code null}
      */
     @Override
-    public void sendAsync(String topic, String tag, Object message) {
+    public void sendAsync(String topic, Object message) {
         // 进程内通信，同步和异步效果相同
-        send(topic, tag, message);
+        send(topic, message);
     }
 
     /**
@@ -101,22 +100,22 @@ public class DefaultMessageProducerImpl implements MessageProducer {
      * <p>由于是进程内通信，不支持真正的延迟投递，直接发送消息。
      * 如需真正的延迟消息，请使用 RocketMQ。</p>
      *
-     * @param topic        消息主题，不能为 {@code null}
-     * @param tag          消息标签，不能为 {@code null}
-     * @param message      消息内容，不能为 {@code null}
-     * @param delaySeconds 延迟时间（秒），进程内模式下忽略此参数
+     * @param topic   消息主题，不能为 {@code null}
+     * @param message 消息内容，不能为 {@code null}
+     * @param delay   延迟时间数值，进程内模式下忽略此参数
+     * @param unit    延迟时间单位，进程内模式下忽略此参数
      */
     @Override
-    public void sendDelay(String topic, String tag, Object message, long delaySeconds) {
-        log.debug("进程内发送延迟消息（忽略延迟）: topic={}, tag={}, delay={}s", topic, tag, delaySeconds);
-        send(topic, tag, message);
+    public void sendDelay(String topic, Object message, long delay, TimeUnit unit) {
+        log.debug("进程内发送延迟消息（忽略延迟）: topic={}, delay={} {}", topic, delay, unit);
+        send(topic, message);
     }
 
     /**
      * 进程内消息事件。
      *
-     * <p>封装了 topic、tag 和消息内容，供 Spring 事件监听器消费。</p>
+     * <p>封装了 topic 和消息内容，供 Spring 事件监听器消费。</p>
      */
-    public record InProcessMessage(String topic, String tag, Object payload) {
+    public record InProcessMessage(String topic, Object payload) {
     }
 }

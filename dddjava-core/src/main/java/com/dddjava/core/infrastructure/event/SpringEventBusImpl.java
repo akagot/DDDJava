@@ -1,6 +1,7 @@
 package com.dddjava.core.infrastructure.event;
 
-import com.dddjava.core.event.EventBus;
+import com.dddjava.core.application.event.EventBus;
+import com.dddjava.core.event.DomainEvent;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -72,7 +73,7 @@ public class SpringEventBusImpl implements EventBus {
      * @param event 要发布的事件对象，不能为 {@code null}
      */
     @Override
-    public void publish(Object event) {
+    public void publish(DomainEvent event) {
         log.debug("同步发布事件: {}", event.getClass().getSimpleName());
         applicationEventPublisher.publishEvent(event);
         log.debug("同步事件发布完成: {}", event.getClass().getSimpleName());
@@ -89,7 +90,7 @@ public class SpringEventBusImpl implements EventBus {
      */
     @Override
     @Async
-    public void publishAsync(Object event) {
+    public void publishAsync(DomainEvent event) {
         log.debug("异步发布事件: {}", event.getClass().getSimpleName());
         try {
             applicationEventPublisher.publishEvent(event);

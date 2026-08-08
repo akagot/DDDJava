@@ -23,6 +23,18 @@
             <artifactId>dddjava-spring-boot-starter-web</artifactId>
         </dependency>
 
+        <!-- DDDJava Extensions（扩展点机制） -->
+        <dependency>
+            <groupId>com.dddjava</groupId>
+            <artifactId>dddjava-extensions</artifactId>
+        </dependency>
+
+        <!-- DDDJava State Machine（状态机） -->
+        <dependency>
+            <groupId>com.dddjava</groupId>
+            <artifactId>dddjava-statemachine</artifactId>
+        </dependency>
+
         <!-- Spring Boot Test -->
         <dependency>
             <groupId>org.springframework.boot</groupId>

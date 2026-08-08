@@ -1,9 +1,11 @@
 package com.dddjava.core.infrastructure.security;
 
-import com.dddjava.core.security.SecurityContext;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
+
+import java.util.Collections;
+import java.util.List;
 
 /**
  * 默认安全上下文实现。
@@ -64,7 +66,6 @@ public class DefaultSecurityContext implements SecurityContext {
      *
      * @param userInfo 用户信息，推荐使用 {@link UserInfo} Record 类型，不能为 {@code null}
      */
-    @Override
     public void setCurrentUser(Object userInfo) {
         if (userInfo == null) {
             log.warn("尝试设置 null 用户信息，已忽略");
@@ -83,7 +84,6 @@ public class DefaultSecurityContext implements SecurityContext {
      * @param <T> 用户信息类型，通常为 {@link UserInfo}
      * @return 当前用户信息，如果未设置则返回 {@code null}
      */
-    @Override
     @SuppressWarnings("unchecked")
     public <T> T getCurrentUser() {
         return (T) USER_CONTEXT.get();
@@ -95,7 +95,6 @@ public class DefaultSecurityContext implements SecurityContext {
      * <p>在请求结束时调用，移除当前线程的 ThreadLocal 数据，
      * 防止内存泄漏和线程池复用时的数据串扰。</p>
      */
-    @Override
     public void clear() {
         USER_CONTEXT.remove();
         log.debug("清除当前用户信息");
@@ -126,7 +125,7 @@ public class DefaultSecurityContext implements SecurityContext {
      * @return 当前用户名，如果未设置则返回 {@code null}
      */
     @Override
-    public String getCurrentUsername() {
+    public String getCurrentUserName() {
         Object user = USER_CONTEXT.get();
         if (user instanceof UserInfo userInfo) {
             return userInfo.username();
@@ -141,7 +140,6 @@ public class DefaultSecurityContext implements SecurityContext {
      *
      * @return 当前用户昵称，如果未设置则返回 {@code null}
      */
-    @Override
     public String getCurrentNickname() {
         Object user = USER_CONTEXT.get();
         if (user instanceof UserInfo userInfo) {
@@ -167,6 +165,23 @@ public class DefaultSecurityContext implements SecurityContext {
     }
 
     /**
+     * 获取当前用户的角色列表。
+     *
+     * <p>从当前用户信息中获取角色列表。如果用户信息未设置或无角色，
+     * 返回空列表。</p>
+     *
+     * @return 当前用户的角色列表，如果未设置则返回空列表，不会返回 {@code null}
+     */
+    @Override
+    public List<String> getCurrentRoles() {
+        Object user = USER_CONTEXT.get();
+        if (user instanceof UserInfo userInfo) {
+            return userInfo.roles() != null ? userInfo.roles() : Collections.emptyList();
+        }
+        return Collections.emptyList();
+    }
+
+    /**
      * 判断当前用户是否拥有指定角色。
      *
      * <p>如果用户信息未设置，返回 {@code false}。</p>
@@ -174,7 +189,6 @@ public class DefaultSecurityContext implements SecurityContext {
      * @param role 角色名称，不能为 {@code null}
      * @return {@code true} 如果拥有该角色，否则 {@code false}
      */
-    @Override
     public boolean hasRole(String role) {
         Object user = USER_CONTEXT.get();
         if (user instanceof UserInfo userInfo) {
@@ -191,7 +205,6 @@ public class DefaultSecurityContext implements SecurityContext {
      * @param permission 权限标识，不能为 {@code null}
      * @return {@code true} 如果拥有该权限，否则 {@code false}
      */
-    @Override
     public boolean hasPermission(String permission) {
         Object user = USER_CONTEXT.get();
         if (user instanceof UserInfo userInfo) {

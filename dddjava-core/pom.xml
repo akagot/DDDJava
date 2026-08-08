@@ -89,6 +89,13 @@
             <optional>true</optional>
         </dependency>
 
+        <!-- MyBatis-Plus JSqlParser（可选，提供 BlockAttack/Pagination 等需要 SQL 解析的拦截器） -->
+        <dependency>
+            <groupId>com.baomidou</groupId>
+            <artifactId>mybatis-plus-jsqlparser</artifactId>
+            <optional>true</optional>
+        </dependency>
+
         <!-- Spring Data Redis（可选，仅在使用 Redis 缓存时生效） -->
         <dependency>
             <groupId>org.springframework.boot</groupId>

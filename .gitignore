@@ -9,6 +9,13 @@ release.properties
 dependency-reduced-pom.xml
 buildNumber.properties
 .mvn/timing.properties
+.mvn/settings.xml
+.mvn/__pycache__/
+.mvn/download_deps.py
+.mvn/download_poms.py
+
+# mise / sdkman / asdf
+.mise.toml.local
 
 # IDE
 .idea/

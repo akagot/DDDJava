@@ -1,0 +1,13 @@
+name: ❓ 问题咨询
+description: 提出关于使用 DDDJava 的问题
+title: "[Question]: "
+labels: ["question"]
+body:
+  - type: textarea
+    id: question
+    attributes:
+      label: 你的问题
+      description: 请详细描述你的问题，包含必要的背景信息
+      placeholder: "我想了解 ..."
+    validations:
+      required: true

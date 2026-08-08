@@ -2,8 +2,8 @@ package com.dddjava.core.infrastructure.query;
 
 import com.dddjava.core.base.BaseQuery;
 import com.dddjava.core.cache.CacheService;
-import com.dddjava.core.query.QueryBus;
-import com.dddjava.core.query.QueryHandler;
+import com.dddjava.core.application.query.QueryBus;
+import com.dddjava.core.application.query.QueryHandler;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;

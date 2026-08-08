@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 💬 加入微信群讨论
+    url: https://github.com/dddjava/dddjava/discussions
+    about: 加入社区讨论
+  - name: 📚 查看文档
+    url: https://github.com/dddjava/dddjava#readme
+    about: 阅读 README 和文档
