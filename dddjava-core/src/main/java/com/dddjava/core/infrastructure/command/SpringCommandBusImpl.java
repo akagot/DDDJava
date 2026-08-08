@@ -1,8 +1,8 @@
 package com.dddjava.core.infrastructure.command;
 
 import com.dddjava.core.base.BaseCommand;
-import com.dddjava.core.command.CommandBus;
-import com.dddjava.core.command.CommandHandler;
+import com.dddjava.core.application.command.CommandBus;
+import com.dddjava.core.application.command.CommandHandler;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -68,7 +68,7 @@ public class SpringCommandBusImpl implements CommandBus {
      * Value: 对应的命令处理器实例
      * 使用 ConcurrentHashMap 保证线程安全。</p>
      */
-    private final Map<Class<?>, CommandHandler<?>> handlerMap = new ConcurrentHashMap<>();
+    private final Map<Class<?>, CommandHandler<?, ?>> handlerMap = new ConcurrentHashMap<>();
 
     /**
      * 构造 Spring 命令总线实现。
@@ -92,7 +92,7 @@ public class SpringCommandBusImpl implements CommandBus {
         // 获取所有 CommandHandler 类型的 Bean
         Map<String, CommandHandler> handlers = applicationContext.getBeansOfType(CommandHandler.class);
         for (Map.Entry<String, CommandHandler> entry : handlers.entrySet()) {
-            CommandHandler<?> handler = entry.getValue();
+            CommandHandler<?, ?> handler = entry.getValue();
             // 获取处理器实现的泛型接口中的命令类型
             Class<?> commandType = resolveCommandType(handler.getClass());
             if (commandType != null) {
@@ -139,22 +139,24 @@ public class SpringCommandBusImpl implements CommandBus {
      * <p>根据命令的运行时类型查找匹配的处理器并执行。
      * 如果找不到对应的处理器，抛出 {@link IllegalStateException}。</p>
      *
+     * @param <R> 命令执行后的返回值类型
      * @param command 要分发的命令对象，不能为 {@code null}
+     * @return 命令处理器的执行结果
      * @throws IllegalStateException 如果找不到对应的命令处理器
      * @throws IllegalArgumentException 如果 command 为 null
      */
     @Override
     @SuppressWarnings("unchecked")
-    public void dispatch(BaseCommand command) {
+    public <R> R dispatch(BaseCommand command) {
         if (command == null) {
             throw new IllegalArgumentException("命令不能为 null");
         }
         Class<?> commandType = command.getClass();
-        CommandHandler handler = handlerMap.get(commandType);
+        CommandHandler<?, ?> handler = handlerMap.get(commandType);
         if (handler == null) {
             throw new IllegalStateException("未找到命令处理器: " + commandType.getName());
         }
         log.debug("分发命令: {} -> {}", commandType.getSimpleName(), handler.getClass().getSimpleName());
-        handler.handle(command);
+        return (R) ((CommandHandler) handler).handle(command);
     }
 }

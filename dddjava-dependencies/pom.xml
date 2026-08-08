@@ -4,17 +4,17 @@
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
 
-    <parent>
-        <groupId>com.dddjava</groupId>
-        <artifactId>dddjava-parent</artifactId>
-        <version>1.0.0-SNAPSHOT</version>
-    </parent>
-
+    <groupId>com.dddjava</groupId>
     <artifactId>dddjava-dependencies</artifactId>
+    <version>1.0.0-SNAPSHOT</version>
     <packaging>pom</packaging>
 
     <name>DDDJava Dependencies</name>
     <description>DDDJava Framework - Dependencies BOM</description>
+
+    <properties>
+        <dddjava.version>1.0.0-SNAPSHOT</dddjava.version>
+    </properties>
 
     <dependencyManagement>
         <dependencies>
@@ -22,6 +22,20 @@
             <dependency>
                 <groupId>com.dddjava</groupId>
                 <artifactId>dddjava-core</artifactId>
+                <version>${dddjava.version}</version>
+            </dependency>
+
+            <!-- DDDJava Extensions -->
+            <dependency>
+                <groupId>com.dddjava</groupId>
+                <artifactId>dddjava-extensions</artifactId>
+                <version>${dddjava.version}</version>
+            </dependency>
+
+            <!-- DDDJava State Machine -->
+            <dependency>
+                <groupId>com.dddjava</groupId>
+                <artifactId>dddjava-statemachine</artifactId>
                 <version>${dddjava.version}</version>
             </dependency>
 

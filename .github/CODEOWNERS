@@ -1,0 +1,12 @@
+# 全局默认审核者
+* @dddjava/core-team
+
+# DDD 核心组件
+/dddjava-core/ @dddjava/ddd-maintainers
+
+# 文档
+/docs/ @dddjava/docs-team
+/README.md @dddjava/docs-team
+
+# CI/CD 配置
+/.github/ @dddjava/devops-team

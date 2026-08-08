@@ -122,7 +122,7 @@ public class MyMetaObjectHandler implements MetaObjectHandler {
     private String getCurrentOperator() {
         try {
             if (securityContext != null) {
-                String username = securityContext.getCurrentUsername();
+                String username = securityContext.getCurrentUserName();
                 if (username != null && !username.isEmpty()) {
                     return username;
                 }

@@ -1,18 +1,16 @@
 package com.dddjava.core.annotation;
 
-import com.dddjava.autoconfigure.DDDJavaAutoConfiguration;
-import org.springframework.context.annotation.Import;
-
 import java.lang.annotation.*;
 
 /**
  * 启用 DDDJava 框架注解。
  *
- * <p>将此注解添加到 Spring Boot 启动类上，即可自动启用 DDDJava 框架的所有功能。
- * 该注解通过 {@link Import} 导入 {@link DDDJavaAutoConfiguration} 自动配置类，
- * 完成雪花算法 ID 生成器、Jackson 序列化、全局异常处理、API 文档等基础设施的初始化。</p>
+ * <p>将此注解添加到 Spring Boot 启动类上，即可作为 DDDJava 框架功能的标记。
+ * 实际的自动配置由 {@code dddjava-spring-boot-starter} 模块通过 Spring Boot 的
+ * {@code META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports}
+ * 机制自动装配，无需在此注解中显式 {@code @Import}。</p>
  *
- * <p><b>核心功能：</b></p>
+ * <p><b>核心功能（由 starter 模块自动装配）：</b></p>
  * <ul>
  *   <li><b>雪花算法 ID 生成器：</b>自动注册 {@code SnowflakeIdGenerator}，生成分布式唯一 ID。</li>
  *   <li><b>Jackson 序列化：</b>自动配置 ObjectMapper，支持 Java 8 时间、驼峰命名等。</li>
@@ -51,14 +49,12 @@ import java.lang.annotation.*;
  *
  * @author DDDJava Team
  * @since 1.0.0
- * @see DDDJavaAutoConfiguration
  * @see ApplicationService
  * @see DomainService
  */
 @Target({ElementType.TYPE})
 @Retention(RetentionPolicy.RUNTIME)
 @Documented
-@Import(DDDJavaAutoConfiguration.class)
 public @interface EnableDDDJava {
 
     /**

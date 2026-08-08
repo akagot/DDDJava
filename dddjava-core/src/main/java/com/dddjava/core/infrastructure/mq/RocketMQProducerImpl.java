@@ -1,6 +1,5 @@
 package com.dddjava.core.infrastructure.mq;
 
-import com.dddjava.core.mq.MessageProducer;
 import org.apache.rocketmq.spring.core.RocketMQTemplate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -8,6 +7,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
 import org.springframework.messaging.support.MessageBuilder;
 import org.springframework.stereotype.Component;
+
+import java.util.concurrent.TimeUnit;
 
 /**
  * RocketMQ 消息生产者实现。
@@ -73,17 +74,16 @@ public class RocketMQProducerImpl implements MessageProducer {
      * 适用于需要确保消息发送成功的业务场景。</p>
      *
      * @param topic   消息主题，不能为 {@code null}
-     * @param tag     消息标签，用于消息过滤，可以为 {@code null}
      * @param message 消息内容，不能为 {@code null}
      */
     @Override
-    public void send(String topic, String tag, Object message) {
+    public void send(String topic, Object message) {
         try {
-            String destination = buildDestination(topic, tag);
+            String destination = buildDestination(topic);
             rocketMQTemplate.syncSend(destination, message);
-            log.debug("RocketMQ 同步发送成功: topic={}, tag={}", topic, tag);
+            log.debug("RocketMQ 同步发送成功: topic={}", topic);
         } catch (Exception e) {
-            log.error("RocketMQ 同步发送失败: topic={}, tag={}, error={}", topic, tag, e.getMessage(), e);
+            log.error("RocketMQ 同步发送失败: topic={}, error={}", topic, e.getMessage(), e);
             throw new RuntimeException("RocketMQ 消息发送失败", e);
         }
     }
@@ -95,29 +95,28 @@ public class RocketMQProducerImpl implements MessageProducer {
      * 发送失败时会在回调中记录错误日志。</p>
      *
      * @param topic   消息主题，不能为 {@code null}
-     * @param tag     消息标签，用于消息过滤，可以为 {@code null}
      * @param message 消息内容，不能为 {@code null}
      */
     @Override
-    public void sendAsync(String topic, String tag, Object message) {
+    public void sendAsync(String topic, Object message) {
         try {
-            String destination = buildDestination(topic, tag);
+            String destination = buildDestination(topic);
             // 异步发送，添加回调处理
             rocketMQTemplate.asyncSend(destination, message, new org.apache.rocketmq.client.producer.SendCallback() {
                 @Override
                 public void onSuccess(org.apache.rocketmq.client.producer.SendResult sendResult) {
-                    log.debug("RocketMQ 异步发送成功: topic={}, tag={}, msgId={}",
-                            topic, tag, sendResult.getMsgId());
+                    log.debug("RocketMQ 异步发送成功: topic={}, msgId={}",
+                            topic, sendResult.getMsgId());
                 }
 
                 @Override
                 public void onException(Throwable e) {
-                    log.error("RocketMQ 异步发送失败: topic={}, tag={}, error={}",
-                            topic, tag, e.getMessage(), e);
+                    log.error("RocketMQ 异步发送失败: topic={}, error={}",
+                            topic, e.getMessage(), e);
                 }
             });
         } catch (Exception e) {
-            log.error("RocketMQ 异步发送异常: topic={}, tag={}, error={}", topic, tag, e.getMessage(), e);
+            log.error("RocketMQ 异步发送异常: topic={}, error={}", topic, e.getMessage(), e);
         }
     }
 
@@ -128,15 +127,16 @@ public class RocketMQProducerImpl implements MessageProducer {
      * RocketMQ 支持 18 个延迟级别：1s/5s/10s/30s/1m/2m/3m/4m/5m/6m/7m/8m/9m/10m/20m/30m/1h/2h。
      * 本方法会自动选择最接近的延迟级别。</p>
      *
-     * @param topic        消息主题，不能为 {@code null}
-     * @param tag          消息标签，用于消息过滤，可以为 {@code null}
-     * @param message      消息内容，不能为 {@code null}
-     * @param delaySeconds 延迟时间（秒），必须大于 0
+     * @param topic   消息主题，不能为 {@code null}
+     * @param message 消息内容，不能为 {@code null}
+     * @param delay   延迟时间数值，必须大于 0
+     * @param unit    延迟时间单位，不能为 {@code null}
      */
     @Override
-    public void sendDelay(String topic, String tag, Object message, long delaySeconds) {
+    public void sendDelay(String topic, Object message, long delay, TimeUnit unit) {
         try {
-            String destination = buildDestination(topic, tag);
+            String destination = buildDestination(topic);
+            long delaySeconds = unit.toSeconds(delay);
             // 构建 Spring 消息，设置延迟级别
             int delayLevel = convertDelayLevel(delaySeconds);
             org.springframework.messaging.Message<?> springMessage = MessageBuilder
@@ -144,11 +144,11 @@ public class RocketMQProducerImpl implements MessageProducer {
                     .setHeader("DELAY", delayLevel)
                     .build();
             rocketMQTemplate.syncSend(destination, springMessage, rocketMQTemplate.getProducer().getSendMsgTimeout());
-            log.debug("RocketMQ 延迟发送成功: topic={}, tag={}, delay={}s, level={}",
-                    topic, tag, delaySeconds, delayLevel);
+            log.debug("RocketMQ 延迟发送成功: topic={}, delay={} {}, level={}",
+                    topic, delay, unit, delayLevel);
         } catch (Exception e) {
-            log.error("RocketMQ 延迟发送失败: topic={}, tag={}, delay={}s, error={}",
-                    topic, tag, delaySeconds, e.getMessage(), e);
+            log.error("RocketMQ 延迟发送失败: topic={}, delay={} {}, error={}",
+                    topic, delay, unit, e.getMessage(), e);
             throw new RuntimeException("RocketMQ 延迟消息发送失败", e);
         }
     }
@@ -156,18 +156,13 @@ public class RocketMQProducerImpl implements MessageProducer {
     /**
      * 构建 RocketMQ 消息目标地址。
      *
-     * <p>格式为 {@code topic:tag}，例如 "order-topic:created"。
-     * 如果 tag 为空或 null，则只使用 topic。</p>
+     * <p>格式为 topic 字符串，如 "order-topic"。</p>
      *
      * @param topic 消息主题，不能为 {@code null}
-     * @param tag   消息标签，可以为 {@code null}
      * @return 目标地址字符串
      */
-    private String buildDestination(String topic, String tag) {
-        if (tag == null || tag.isEmpty()) {
-            return topic;
-        }
-        return topic + ":" + tag;
+    private String buildDestination(String topic) {
+        return topic;
     }
 
     /**

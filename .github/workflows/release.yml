@@ -1,0 +1,58 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+jobs:
+  release:
+    name: Release
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: maven
+
+      - name: Prepare OSSRH Settings
+        env:
+          OSSRH_USERNAME: ${{ secrets.OSSRH_USERNAME }}
+          OSSRH_TOKEN: ${{ secrets.OSSRH_TOKEN }}
+        run: |
+          mkdir -p ~/.m2
+          cat > ~/.m2/settings.xml <<'EOF'
+          <settings>
+            <servers>
+              <server>
+                <id>ossrh</id>
+                <username>${OSSRH_USERNAME}</username>
+                <password>${OSSRH_TOKEN}</password>
+              </server>
+            </servers>
+          </settings>
+          EOF
+
+      # NOTE: 实际部署到 OSSRH / Maven Central 暂未启用（已注释）。
+      # 启用前请在 pom.xml 配置 <distributionManagement> 指向 OSSRH，
+      # 并确保仓库 Secrets 中已设置 OSSRH_USERNAME / OSSRH_TOKEN。
+      # - name: Deploy to OSSRH
+      #   run: mvn -B deploy -DskipTests
+
+      - name: Build and Package
+        run: mvn -B deploy -DskipTests
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          draft: false
+          prerelease: ${{ contains(github.ref_name, '-') }}
