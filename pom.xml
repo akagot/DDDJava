@@ -48,7 +48,7 @@
         <mapstruct.version>1.6.3</mapstruct.version>
 
         <!-- Lombok -->
-        <lombok.version>1.18.36</lombok.version>
+        <lombok.version>1.18.46</lombok.version>
 
         <!-- Hutool -->
         <hutool.version>5.8.32</hutool.version>
