@@ -66,7 +66,7 @@
         <redisson.version>3.45.1</redisson.version>
 
         <!-- RocketMQ Spring -->
-        <rocketmq-spring.version>2.3.3</rocketmq-spring.version>
+        <rocketmq-spring.version>2.3.6</rocketmq-spring.version>
 
         <!-- Plugin versions -->
         <maven-compiler-plugin.version>3.13.0</maven-compiler-plugin.version>
