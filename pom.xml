@@ -60,7 +60,7 @@
         <archunit.version>1.1.0</archunit.version>
 
         <!-- Testcontainers -->
-        <testcontainers.version>1.20.4</testcontainers.version>
+        <testcontainers.version>1.21.4</testcontainers.version>
 
         <!-- Redisson -->
         <redisson.version>3.45.1</redisson.version>
