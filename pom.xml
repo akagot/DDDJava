@@ -33,7 +33,7 @@
         <dddjava.version>1.0.0-SNAPSHOT</dddjava.version>
 
         <!-- Spring Boot -->
-        <spring-boot.version>3.5.0</spring-boot.version>
+        <spring-boot.version>4.1.0</spring-boot.version>
 
         <!-- Spring Cloud -->
         <spring-cloud.version>2025.0.0</spring-cloud.version>
