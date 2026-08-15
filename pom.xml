@@ -54,7 +54,7 @@
         <hutool.version>5.8.32</hutool.version>
 
         <!-- SpringDoc -->
-        <springdoc.version>2.7.0</springdoc.version>
+        <springdoc.version>3.1.0</springdoc.version>
 
         <!-- ArchUnit -->
         <archunit.version>1.1.0</archunit.version>
