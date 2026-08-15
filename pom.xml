@@ -63,7 +63,7 @@
         <testcontainers.version>1.20.4</testcontainers.version>
 
         <!-- Redisson -->
-        <redisson.version>3.45.1</redisson.version>
+        <redisson.version>4.7.0</redisson.version>
 
         <!-- RocketMQ Spring -->
         <rocketmq-spring.version>2.3.3</rocketmq-spring.version>
